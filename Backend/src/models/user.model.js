@@ -1,15 +1,20 @@
 const mongoose = require("mongoose");
 
-const user = new mongoose.Schema({
-  username: { type: String, required: ture, unique: ture, trim: ture },
-  password: { type: String, required: ture },
-  code: { type: String, required: ture, unique: ture },
-  prefix: { type: String, required: ture },
-  firstname: { type: String, required: ture },
-  lastname: { type: String, required: ture },
-  isActive: { type: Boolean, required: ture, default: ture },
-  isDel: { type: Boolean, required: ture, default: false },
-  level: { type: String, required: ture },
-});
+const userSchema = new mongoose.Schema(
+  {
+    username:  { type: String, required: true, unique: true, trim: true },
+    password:  { type: String, required: true, select: false },
+    code:      { type: String, required: true, unique: true },
+    prefix:    { type: String, required: true, trim: true },
+    firstname: { type: String, required: true, trim: true },
+    lastname:  { type: String, required: true, trim: true },
+    isActive:  { type: Boolean, default: true },
+    isDel:     { type: Boolean, default: false },
+    level:     { type: String, enum: ["admin", "user"], default: "user" },
+  },
+  {
+    timestamps: true,
+  },
+);
 
-module.exports = mongoose.model("User", user);
+module.exports = mongoose.model("User", userSchema);

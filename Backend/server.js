@@ -1,23 +1,29 @@
 // import
 require("dotenv").config();
 const express = require("express");
-const mongoose = require("mongoose");
+const morgan = require("morgan");
+const cors = require("cors");
+const bodyParse = require("body-parser");
 
+const logRouter = require("./src/routes/log.routes");
+const userRouter = require("./src/routes/user.routes");
+const connectDB = require("./src/config/db");
+
+// เรียกใช้ express
 const app = express();
+const PORT = process.env.PORT || 3000;
 
-// กำหนดตัวแปรเชื่อมต่อ Database
-const PORT = process.env.MONGODB_URI || 3000;
-const MONGODB_URI = process.env.MONGODB_URI;
+connectDB();
 
-mongoose
-  .connect(MONGODB_URI)
-  .then(() => {
-    console.log("Database connected");
+// middleware
+app.use(morgan("dev"));
+app.use(cors());
+app.use(bodyParse.json({ limit: "10mb" }));
 
-    app.listen(PORT, () => {
-      console.log(`Server is running is on port ${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.log(err);
-  });
+// Router
+app.use("/api", logRouter);
+app.use("/api", userRouter);
+
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});

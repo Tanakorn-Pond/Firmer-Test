@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logs - Log Viewer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar__left">
+      <div class="logo">LOG</div>
+      <div class="title">
+        <h1>Log Viewer</h1>
+        <p>Filter / Sort / Pagination / Export</p>
+      </div>
+    </div>
+
+    <div class="topbar__right">
+      <div class="userchip">
+        <div class="userchip__avatar">P</div>
+        <div class="userchip__meta">
+          <div class="userchip__name">นาย ทดสอบ ระบบ</div>
+          <div class="userchip__role">admin</div>
+        </div>
+      </div>
+      <a class="btn btn--ghost" href="login.html" style="text-decoration:none;">ออกจากระบบ</a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Advanced Filter -->
+    <section class="card">
+      <div class="card__header">
+        <h2>ตัวกรองการค้นหา (Advanced Filter)</h2>
+        <span class="hint">Default: วันนี้ 00:00–23:59 | Action/User = แสดงทั้งหมด | timeMs = 0–999999</span>
+      </div>
+
+      <form class="filters">
+        <!-- Action -->
+        <div class="field">
+          <label for="action">Action (Dropdown)</label>
+          <select id="action" class="input">
+            <option selected>แสดงทั้งหมด</option>
+            <option>labOrder</option>
+            <option>labResult</option>
+            <option>receive</option>
+            <option>accept</option>
+            <option>approve</option>
+            <option>reapprove</option>
+            <option>unapprove</option>
+            <option>unreceive</option>
+            <option>rerun</option>
+            <option>save</option>
+            <option>listTransactions</option>
+            <option>getTransaction</option>
+            <option>analyzerResult</option>
+            <option>analyzerRequest</option>
+          </select>
+          <small class="subhint">* ถ้าทำ Multi-select ได้ จะได้คะแนนเพิ่ม</small>
+        </div>
+
+        <!-- Timestamp Range -->
+        <div class="field span-2">
+          <label>Timestamp (From - To)</label>
+          <div class="range">
+            <input class="input" type="datetime-local" value="2026-02-18T00:00" />
+            <span class="range__sep">ถึง</span>
+            <input class="input" type="datetime-local" value="2026-02-18T23:59" />
+          </div>
+          <div class="quick">
+            <button type="button" class="chip">วันนี้</button>
+            <button type="button" class="chip">เมื่อวาน</button>
+            <button type="button" class="chip">7 วันล่าสุด</button>
+            <button type="button" class="chip">30 วันล่าสุด</button>
+          </div>
+        </div>
+
+        <!-- User -->
+        <div class="field">
+          <label for="user">User (Dropdown)</label>
+          <select id="user" class="input">
+            <option selected>แสดงทั้งหมด</option>
+            <option>นาย ทดสอบ ระบบ</option>
+            <option>นางสาว Alice Demo</option>
+            <option>นาย Bob Demo</option>
+          </select>
+          <small class="subhint">* ดึงเฉพาะ user ที่ isDel=false และ isActive=true</small>
+        </div>
+
+        <!-- Status code -->
+        <div class="field">
+          <label for="status">Status Code (Text field)</label>
+          <input id="status" class="input" type="number" placeholder="ถ้าว่าง = แสดงทั้งหมด เช่น 200, 404" />
+        </div>
+
+        <!-- Labnumber -->
+        <div class="field">
+          <label for="lab">Labnumber (Text field)</label>
+          <input id="lab" class="input" type="text" placeholder="เช่น 1001 หรือ 1001,1002" />
+          <small class="subhint">* ใน DB เป็น Array → ค้นหาว่าค่าอยู่ใน array หรือไม่</small>
+        </div>
+
+        <!-- Response time range -->
+        <div class="field span-2">
+          <label>Response time (ms) (ช่วงตัวเลข)</label>
+          <div class="range">
+            <input class="input" type="number" value="0" />
+            <span class="range__sep">ถึง</span>
+            <input class="input" type="number" value="999999" />
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="actions">
+          <button class="btn btn--primary" type="button">ค้นหา</button>
+          <button class="btn btn--soft" type="button">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Table + Toolbar -->
+    <section class="card">
+      <div class="card__header row">
+        <div>
+          <h2>รายการ Log</h2>
+          <span class="hint">แสดงข้อมูลทันทีตามเงื่อนไข filter (optional) + sort ตาม column ที่กำหนด</span>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn btn--soft" type="button">Export PDF</button>
+          <button class="btn btn--soft" type="button">Export Excel</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>User (prefix+firstname+lastname)</th>
+              <th>Endpoint</th>
+              <th>Method</th>
+
+              <th class="sortable">
+                Timestamp (DD/MM/YYYY HH:MM:SS)
+                <span class="sort"><span class="sort__icon">↕</span></span>
+              </th>
+
+              <th>Labnumber</th>
+
+              <th class="sortable">
+                Action
+                <span class="sort"><span class="sort__icon">↕</span></span>
+              </th>
+
+              <th>StatusCode</th>
+              <th>Message</th>
+
+              <th class="sortable right">
+                timeMs
+                <span class="sort"><span class="sort__icon">↕</span></span>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td class="mono">นาย ทดสอบ ระบบ</td>
+              <td class="mono">/api/lab/orders</td>
+              <td><span class="badge badge--method get">GET</span></td>
+              <td class="mono">18/02/2026 09:14:22</td>
+              <td class="mono">1001,1002</td>
+              <td><span class="badge badge--action">labOrder</span></td>
+              <td><span class="badge badge--status ok">200</span></td>
+              <td class="truncate" title="Success">Success</td>
+              <td class="mono right">128</td>
+            </tr>
+
+            <tr>
+              <td class="mono">นางสาว Alice Demo</td>
+              <td class="mono">/api/lab/results</td>
+              <td><span class="badge badge--method post">POST</span></td>
+              <td class="mono">18/02/2026 10:03:10</td>
+              <td class="mono">2005</td>
+              <td><span class="badge badge--action warn">approve</span></td>
+              <td><span class="badge badge--status warn">400</span></td>
+              <td class="truncate" title="Bad Request: missing field">Bad Request: missing field</td>
+              <td class="mono right">512</td>
+            </tr>
+
+            <tr>
+              <td class="mono">นาย Bob Demo</td>
+              <td class="mono">/api/analyzer/request</td>
+              <td><span class="badge badge--method put">PUT</span></td>
+              <td class="mono">18/02/2026 12:40:01</td>
+              <td class="mono">7777</td>
+              <td><span class="badge badge--action danger">analyzerRequest</span></td>
+              <td><span class="badge badge--status danger">500</span></td>
+              <td class="truncate" title="Internal Server Error">Internal Server Error</td>
+              <td class="mono right">2400</td>
+            </tr>
+
+            <tr>
+              <td class="mono">นาย ทดสอบ ระบบ</td>
+              <td class="mono">/api/transactions</td>
+              <td><span class="badge badge--method get">GET</span></td>
+              <td class="mono">18/02/2026 15:20:47</td>
+              <td class="mono">9001</td>
+              <td><span class="badge badge--action">listTransactions</span></td>
+              <td><span class="badge badge--status ok">200</span></td>
+              <td class="truncate" title="OK">OK</td>
+              <td class="mono right">73</td>
+            </tr>
+
+            <tr>
+              <td class="mono">นาย ทดสอบ ระบบ</td>
+              <td class="mono">/api/transactions/123</td>
+              <td><span class="badge badge--method del">DELETE</span></td>
+              <td class="mono">18/02/2026 16:02:01</td>
+              <td class="mono">9001</td>
+              <td><span class="badge badge--action warn">getTransaction</span></td>
+              <td><span class="badge badge--status warn">404</span></td>
+              <td class="truncate" title="Not Found">Not Found</td>
+              <td class="mono right">190</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pager">
+        <div class="pager__left">
+          <span class="hint">Rows per page</span>
+          <select class="input input--sm">
+            <option selected>50</option>
+            <option>100</option>
+            <option>200</option>
+          </select>
+        </div>
+
+        <div class="pager__mid">
+          <button class="btn btn--ghost btn--sm" type="button">‹ Prev</button>
+          <button class="page active" type="button">1</button>
+          <button class="page" type="button">2</button>
+          <button class="page" type="button">3</button>
+          <span class="dots">…</span>
+          <button class="page" type="button">10</button>
+          <button class="btn btn--ghost btn--sm" type="button">Next ›</button>
+        </div>
+
+        <div class="pager__right hint">
+          แสดง 1–50 จาก 1,240 รายการ
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>UI Mock: Filter + Table + Sort + Pagination + Export</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unauthorized</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="center">
+    <div class="card" style="width:min(720px, 92vw);">
+      <div class="card__header">
+        <h2>ไม่สามารถเข้าถึงหน้านี้ได้</h2>
+        <div class="hint">กรณียังไม่ login หรือไม่มีสิทธิ์ (admin/user)</div>
+      </div>
+
+      <div class="form">
+        <div class="alert alert--danger">
+          <p class="alert__title">403 / 401</p>
+          <p class="alert__text">
+            กรุณาเข้าสู่ระบบก่อน หรือขอสิทธิ์จากผู้ดูแลระบบ
+          </p>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+          <a class="btn btn--soft" href="login.html" style="text-decoration:none;">ไปหน้า Login</a>
+          <a class="btn btn--ghost" href="logs.html" style="text-decoration:none;">ลองเข้าหน้า Log</a>
+        </div>
+
+        <div class="hint">
+          * โปรเจกต์จริงจะใช้ Route Guard ตรวจ JWT + level แล้วค่อยให้เข้า
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

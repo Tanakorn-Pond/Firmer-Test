@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Log Viewer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="center">
+    <div class="card" style="width:min(520px, 92vw);">
+      <div class="card__header">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="logo">LOG</div>
+          <div>
+            <h2 style="margin:0;">เข้าสู่ระบบ</h2>
+            <div class="hint">กรอก username และ password เพื่อเข้าใช้งาน</div>
+          </div>
+        </div>
+      </div>
+
+      <form class="form">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" class="input" type="text" placeholder="เช่น alice" />
+          <small class="subhint">ตัวอย่างจากโจทย์: password = username + 123</small>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" class="input" type="password" placeholder="เช่น alice123" />
+        </div>
+
+        <!-- Mock error (เอาออกได้) -->
+        <div class="alert alert--danger">
+          <p class="alert__title">เข้าสู่ระบบไม่สำเร็จ</p>
+          <p class="alert__text">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</p>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <a class="btn btn--ghost" href="unauthorized.html" style="text-decoration:none;">ลืมรหัสผ่าน</a>
+          <a class="btn btn--primary" href="logs.html" style="text-decoration:none;">Login</a>
+        </div>
+
+        <div class="hint">
+          * ในโปรเจกต์จริง ปุ่ม Login จะยิง API และเก็บ JWT (localStorage/cookie) ก่อน redirect
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
