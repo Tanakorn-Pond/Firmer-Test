@@ -7,9 +7,7 @@ const FormLog = () => {
   const [userList, setUserList] = useState([]);
   const [action, setAction] = useState("all");
   const [userId, setUserId] = useState("all");
-  //const [scode, setSCode] = useState("แสดงทั้งหมด");
-  //const [labn, setSLabn] = useState("แสดงทั้งหมด");
-
+  const [time, setTime] = useState("");
   const [scode, setSCode] = useState("");
   const [labn, setSLabn] = useState("");
 
@@ -18,7 +16,7 @@ const FormLog = () => {
       const res = await axios.get("http://localhost:3000/api/log");
       const logs = Array.isArray(res.data) ? res.data : [];
       setAllLogs(logs);
-      setData(logs); // เริ่มต้นแสดงทั้งหมด
+      setData(logs);
     } catch (err) {
       console.error("Fetch Logs Error:", err);
     }
@@ -72,6 +70,15 @@ const FormLog = () => {
       });
     }
 
+    // Time
+    if (time.trim() !== "") {
+      filtered = filtered.filter((item) => {
+        const itemTimeMs = item.response?.timeMs || item.timeMs;
+        // ตรวจสอบว่าตัวเลขตรงกันเป๊ะ
+        return String(itemTimeMs) === time.trim();
+      });
+    }
+
     setData(filtered);
   };
 
@@ -88,10 +95,10 @@ const FormLog = () => {
   return (
     <div>
       <div className="mb-8 rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-2xl shadow-black/50 backdrop-blur-sm">
-        <h1 className="text-xl font-bold uppercase tracking-widest text-cyan-500">
+        <h1 className="mt-2 text-2xl font-bold text-white md:text-3xl">
           Search Filter
         </h1>
-        <div className="grid grid-cols-1 gap-10 mt-10 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-10 mt-10 md:grid-cols-3">
           <div className="flex flex-col gap-3">
             <label className="text-xs font-bold uppercase tracking-widest text-cyan-500">
               Search Filter
@@ -248,17 +255,28 @@ const FormLog = () => {
             </label>
             <div className="flex flex-col gap-4 sm:flex-row">
               <div className="relative w-full sm:w-64">
-                <input className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"></input>
+                <input
+                  type="text"
+                  placeholder="0 - 999999"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                  className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                ></input>
               </div>
 
               <button
-                onClick={loadLog}
+                onClick={handleSearch}
                 className="rounded-xl bg-cyan-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 transition-all hover:bg-cyan-500 hover:shadow-cyan-500/40 active:scale-95"
               >
                 ค้นหา
               </button>
             </div>
           </div>
+        </div>
+
+        <div className="flex justify-between mt-10 w-[200px] text-cyan-500 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20">
+          <p className="text-base">ผลการค้นหา</p>
+          <p className="text-base">{data.length}</p>
         </div>
       </div>
       <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl shadow-black/60">
