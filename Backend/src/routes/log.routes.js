@@ -1,15 +1,13 @@
 // import
 const express = require("express");
-const log = require("../models/log.model");
-const { read, create, update, remove } = require("../controllers/log.controller");
+const { getLogs } = require("../controllers/log.controller");
 
 const router = express.Router();
 
 // Route
-router.get("/log", read);
-router.post("/log", create);
-router.put("/log", update);
-router.delete("/log", remove);
+// http://localhost:3000/api/log
+// http://localhost:3000/api/log?action=filter
+router.get("/log", getLogs);
 
 // export
 module.exports = router;
