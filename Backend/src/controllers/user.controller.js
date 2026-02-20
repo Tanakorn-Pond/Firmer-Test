@@ -4,7 +4,10 @@ const bcrypt = require("bcrypt");
 
 exports.read = async (req, res) => {
   try {
-    const users = await user.find({ isDel: false });
+    const users = await user.find();
+    
+    // เพิ่มบรรทัดนี้เพื่อเช็คใน Terminal (ฝั่ง Node.js)
+    console.log("Found users count:", users.length); 
 
     res.json(users);
   } catch (err) {

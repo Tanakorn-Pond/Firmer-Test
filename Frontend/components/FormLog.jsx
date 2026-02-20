@@ -3,54 +3,63 @@ import axios from "axios";
 
 const FormLog = () => {
   const [data, setData] = useState([]);
+  const [allLogs, setAllLogs] = useState([]); // เก็บ Log ทั้งหมดไว้เป็นต้นฉบับ
+  const [userList, setUserList] = useState([]);
   const [action, setAction] = useState("all");
-
-  /*
-  const loadLog = async () => {
-    try{
-      const res = await axios.get('http://localhost:3000/api/log')
-
-      if (action === 'all'){
-        setData(res.data);
-      }else
-    }catch(err){
-      console.log(err);
-    }
-      -----
-      await axios.get("http://localhost:3000/api/log")
-      .then((res) => {
-        setData(res.data);
-
-        if(data.action == 'accept'){
-          setData(res.data='accept');
-        }
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-      -----
-  };
-  */
+  const [userId, setUserId] = useState("all");
+  const [scode, setSCode] = useState("แสดงทั้งหมด");
 
   const loadLog = async () => {
     try {
       const res = await axios.get("http://localhost:3000/api/log");
-
       const logs = Array.isArray(res.data) ? res.data : [];
-
-      if (action === "all") {
-        setData(logs);
-      } else {
-        setData(logs.filter((item) => item.action === action));
-      }
+      setAllLogs(logs);
+      setData(logs); // เริ่มต้นแสดงทั้งหมด
     } catch (err) {
-      console.log(err);
+      console.error("Fetch Logs Error:", err);
     }
+  };
+
+  const loadUser = async () => {
+    try {
+      const res = await axios.get("http://localhost:3000/api/user");
+      console.log("User fetched:", res.data.length); // เช็คว่า API ส่งมากี่ชื่อ
+      setUserList(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error("Fetch Users Error:", err);
+    }
+  };
+
+  const handleSearch = () => {
+    let filtered = [...allLogs];
+
+    if (action !== "all") {
+      filtered = filtered.filter((item) => item.action === action);
+    }
+
+    if (userId !== "all") {
+      filtered = filtered.filter((item) => {
+        const itemUserId = item.userId?._id || item.userId;
+        return itemUserId === userId;
+      });
+    }
+
+    if (scode.trim() !== "") {
+      filtered = filtered.filter((item) =>
+        String(item.response?.statusCode).includes(scode),
+      );
+    }
+
+    setData(filtered);
   };
 
   // *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*
   useEffect(() => {
-    loadLog();
+    const init = async () => {
+      await loadUser(); // โหลดรายชื่อ User สำหรับ Dropdown ก่อน
+      await loadLog(); // แล้วค่อยโหลด Log มาแสดงในตาราง
+    };
+    init();
   }, []);
   // *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*
 
@@ -96,7 +105,7 @@ const FormLog = () => {
               </div>
 
               <button
-                onClick={loadLog}
+                onClick={handleSearch}
                 className="rounded-xl bg-cyan-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 transition-all hover:bg-cyan-500 hover:shadow-cyan-500/40 active:scale-95"
               >
                 ค้นหา
@@ -130,11 +139,29 @@ const FormLog = () => {
             </label>
             <div className="flex flex-col gap-4 sm:flex-row">
               <div className="relative w-full sm:w-64">
-                <input className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"></input>
+                <select
+                  className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                  value={userId}
+                  onChange={(e) => setUserId(e.target.value)}
+                >
+                  <option value="all">แสดงทั้งหมด</option>
+                  {userList.map((item) => (
+                    <option key={item._id} value={item._id}>
+                      {`${item.prefix ?? ""} ${item.firstname ?? ""} ${item.lastname ?? ""}`.trim() ||
+                        item.username ||
+                        "Unknown"}
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+                  <svg className="h-4 w-4 fill-current" viewBox="0 0 20 20">
+                    <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+                  </svg>
+                </div>
               </div>
 
               <button
-                onClick={loadLog}
+                onClick={handleSearch}
                 className="rounded-xl bg-cyan-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 transition-all hover:bg-cyan-500 hover:shadow-cyan-500/40 active:scale-95"
               >
                 ค้นหา
@@ -149,12 +176,17 @@ const FormLog = () => {
             </label>
             <div className="flex flex-col gap-4 sm:flex-row">
               <div className="relative w-full sm:w-64">
-                <input className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20">
-                </input>
+                <input
+                  type="text"
+                  placeholder="เช่น 200, 404"
+                  value={scode}
+                  onChange={(e) => setSCode(e.target.value)}
+                  className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                ></input>
               </div>
 
               <button
-                onClick={loadLog}
+                onClick={handleSearch}
                 className="rounded-xl bg-cyan-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 transition-all hover:bg-cyan-500 hover:shadow-cyan-500/40 active:scale-95"
               >
                 ค้นหา
@@ -169,8 +201,7 @@ const FormLog = () => {
             </label>
             <div className="flex flex-col gap-4 sm:flex-row">
               <div className="relative w-full sm:w-64">
-                <input className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20">
-                </input>
+                <input className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"></input>
               </div>
 
               <button
@@ -189,8 +220,7 @@ const FormLog = () => {
             </label>
             <div className="flex flex-col gap-4 sm:flex-row">
               <div className="relative w-full sm:w-64">
-                <input className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20">
-                </input>
+                <input className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"></input>
               </div>
 
               <button
@@ -243,14 +273,17 @@ const FormLog = () => {
             {data
               ? data.map((item, index) => (
                   <tr
-                    key={index}
+                    key={item._id ?? `${item.timestamp}-${index}`}
                     className="odd:bg-slate-950 even:bg-slate-900 hover:bg-slate-800"
                   >
                     <td className="whitespace-nowrap border-b border-r border-slate-600 px-1 py-3 text-center">
                       {index + 1} {/* No. */}
                     </td>
                     <td className="whitespace-nowrap border-b border-r border-slate-600 px-3 py-3">
-                      {item.userI} {/* User ID */}
+                      {item.userId?.prefix} {item.userId?.firstname}{" "}
+                      {item.userId?.lastname}
+                      {!item.userId?.firstname && !item.userId?._id && "-"}
+                      {/* User */}
                     </td>
                     <td className="whitespace-nowrap border-b border-r border-slate-600 px-3 py-3">
                       {item.request?.endpoint} {/* Endpoint */}
