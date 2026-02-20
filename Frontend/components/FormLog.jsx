@@ -7,7 +7,11 @@ const FormLog = () => {
   const [userList, setUserList] = useState([]);
   const [action, setAction] = useState("all");
   const [userId, setUserId] = useState("all");
-  const [scode, setSCode] = useState("แสดงทั้งหมด");
+  //const [scode, setSCode] = useState("แสดงทั้งหมด");
+  //const [labn, setSLabn] = useState("แสดงทั้งหมด");
+
+  const [scode, setSCode] = useState("");
+  const [labn, setSLabn] = useState("");
 
   const loadLog = async () => {
     try {
@@ -33,10 +37,12 @@ const FormLog = () => {
   const handleSearch = () => {
     let filtered = [...allLogs];
 
+    // Action
     if (action !== "all") {
       filtered = filtered.filter((item) => item.action === action);
     }
 
+    // User
     if (userId !== "all") {
       filtered = filtered.filter((item) => {
         const itemUserId = item.userId?._id || item.userId;
@@ -44,10 +50,26 @@ const FormLog = () => {
       });
     }
 
+    // Status Code
     if (scode.trim() !== "") {
       filtered = filtered.filter((item) =>
-        String(item.response?.statusCode).includes(scode),
+        String(item.response?.statusCode).includes(scode.trim()),
       );
+    }
+
+    // Lab Number
+    if (labn.trim() !== "") {
+      const searchKey = labn.trim().toLowerCase();
+      filtered = filtered.filter((item) => {
+        if (Array.isArray(item.labnumber)) {
+          return item.labnumber.some((ln) =>
+            String(ln).toLowerCase().includes(searchKey),
+          );
+        }
+        return String(item.labnumber || "")
+          .toLowerCase()
+          .includes(searchKey);
+      });
     }
 
     setData(filtered);
@@ -201,11 +223,17 @@ const FormLog = () => {
             </label>
             <div className="flex flex-col gap-4 sm:flex-row">
               <div className="relative w-full sm:w-64">
-                <input className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"></input>
+                <input
+                  type="text"
+                  placeholder="ค้นหา Lab Number"
+                  value={labn}
+                  onChange={(e) => setSLabn(e.target.value)}
+                  className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                ></input>
               </div>
 
               <button
-                onClick={loadLog}
+                onClick={handleSearch}
                 className="rounded-xl bg-cyan-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 transition-all hover:bg-cyan-500 hover:shadow-cyan-500/40 active:scale-95"
               >
                 ค้นหา
