@@ -1,38 +1,45 @@
-# Test Firmer – ระบบจัดการและแสดงผล Log
+# ระบบจัดการและแสดงผล Log (Log Management)
 
-ระบบหน้าแสดง Log Management สำหรับค้นหา แสดงผล และจัดการข้อมูล Log ตามเงื่อนไขที่กำหนด  
-พัฒนาด้วย MERN Stack (MongoDB, Express, React, Node.js v22)
+ระบบสำหรับ **ค้นหา แสดงผล และจัดการข้อมูล Log** ตามเงื่อนไขที่กำหนด  
+รองรับการค้นหาแบบหลายเงื่อนไข และแสดงผลในรูปแบบตาราง
 
 ---
 
-# เทคโนโลยีที่ใช้
+## Deployment
 
-## Frontend
+โปรเจกต์นี้ Deploy บน **Render**
+
+**URL:** https://firmer-frontend.onrender.com/
+
+> หมายเหตุ: เมื่อกดเปิดลิงก์ครั้งแรก อาจใช้เวลาโหลดสักครู่
+
+---
+
+## Tech Stack
+
+### Frontend
 - React (Vite)
 - Tailwind CSS
 - Axios
-- React Router
 
-## Backend
-- Node.js v22
+### Backend
+- Node.js
 - Express.js
 - MongoDB (Mongoose)
-- JWT Authentication (Optional)
 
 ---
 
 # วิธีติดตั้งและรันโปรเจกต์
 
-## Clone โปรเจกต์
-
+### Backend
 ```bash
-git clone <repo-url>
-cd Test-Firmer
-
 cd Backend
 npm install
 npm start
-
-cd Frontend
+```
+### Frontend
+```bash
+cd ../Frontend
 npm install
 npm run dev
+```
