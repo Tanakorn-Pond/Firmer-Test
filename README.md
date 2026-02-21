@@ -34,12 +34,10 @@
 ### Backend
 ```bash
 cd Backend
-npm install
 npm start
 ```
 ### Frontend
 ```bash
-cd ../Frontend
-npm install
+cd Frontend
 npm run dev
 ```

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { getLogs, getUsers } from "../function/GetData";
+import dayjs from "dayjs";
+import * as XLSX from "xlsx";
 
 const FormLog = () => {
   const [data, setData] = useState([]);
@@ -87,6 +89,55 @@ const FormLog = () => {
     }
 
     setData(filtered);
+  };
+
+  const handleOnExport = () => {
+    try {
+      const exportData = (data || []).map((item) => {
+        // 1. กระจายข้อมูลออกมาให้เรียกง่าย (Destructuring)
+        const {
+          userId: u,
+          request,
+          response,
+          timestamp,
+          labnumber,
+          action,
+        } = item;
+
+        // 2. จัดการเรื่องชื่อ (สร้างเงื่อนไขให้เคลียร์)
+        const fullName =
+          typeof u === "object" && u
+            ? `${u.prefix || ""} ${u.firstname || ""} ${u.lastname || ""}`
+                .replace(/\s+/g, " ")
+                .trim()
+            : "-";
+
+        // 3. คืนค่าเป็นก้อน Object ที่อ่านง่าย
+        return {
+          "User name": fullName || "-",
+          Endpoint: request?.endpoint ?? "-",
+          Method: request?.method ?? "-",
+          Timestamp: timestamp
+            ? dayjs(timestamp).format("DD/MM/YYYY HH:mm:ss")
+            : "-",
+          LabNumber: Array.isArray(labnumber) ? labnumber.join(", ") : "-",
+          Action: action ?? "-",
+          StatusCode: response?.statusCode ?? "-",
+          Message: response?.message ?? "-",
+          timeMs: response?.timeMs ?? "-",
+        };
+      });
+
+      // 4. ส่วนการสร้างไฟล์ Excel (เหมือนเดิมแต่จัดกลุ่มให้สวยงาม)
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(exportData);
+
+      XLSX.utils.book_append_sheet(wb, ws, "Log Report");
+      XLSX.writeFile(wb, `LogReport_${dayjs().format("YYYYMMDD_HHmmss")}.xlsx`);
+    } catch (err) {
+      console.error("Export error:", err);
+      // เพิ่มเติม: ควรมี Alert บอก User เล็กน้อยถ้าเกิด Error
+    }
   };
 
   const handleReset = () => {
@@ -318,6 +369,13 @@ const FormLog = () => {
               className="rounded-xl bg-red-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-red-500/20 transition-all hover:bg-red-500 hover:shadow-red-500/40 active:scale-95"
             >
               ล้างค่า (Reset)
+            </button>
+
+            <button
+              onClick={handleOnExport}
+              className="rounded-xl bg-green-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-green-500/20 transition-all hover:bg-green-500 hover:shadow-green-500/40 active:scale-95"
+            >
+              Export
             </button>
           </div>
         </div>
