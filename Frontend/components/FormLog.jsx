@@ -10,6 +10,7 @@ const FormLog = () => {
   const [time, setTime] = useState("");
   const [scode, setSCode] = useState("");
   const [labn, setSLabn] = useState("");
+  const [searchDate, setSearchDate] = useState("");
 
   const loadLog = async () => {
     try {
@@ -79,14 +80,29 @@ const FormLog = () => {
       });
     }
 
+    // Time Stamp
+    if (searchDate !== "") {
+      filtered = filtered.filter((item) => String(item.timestamp).includes(searchDate));
+    }
+
     setData(filtered);
+  };
+
+  const handleReset = () => {
+    setAction("all");
+    setUserId("all");
+    setSCode("");
+    setSLabn("");
+    setTime("");
+    setSearchDate("");
+    setData(allLogs);
   };
 
   // *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*
   useEffect(() => {
     const init = async () => {
-      await loadUser(); // โหลดรายชื่อ User สำหรับ Dropdown ก่อน
-      await loadLog(); // แล้วค่อยโหลด Log มาแสดงในตาราง
+      await loadUser();
+      await loadLog();
     };
     init();
   }, []);
@@ -149,11 +165,16 @@ const FormLog = () => {
             </label>
             <div className="flex flex-col gap-4 sm:flex-row">
               <div className="relative w-full sm:w-64">
-                <input className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"></input>
+                <input
+                  type="date"
+                  value={searchDate}
+                  onChange={(e) => setSearchDate(e.target.value)}
+                  className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 pr-10 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                ></input>
               </div>
 
               <button
-                onClick={loadLog}
+                onClick={handleSearch}
                 className="rounded-xl bg-cyan-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 transition-all hover:bg-cyan-500 hover:shadow-cyan-500/40 active:scale-95"
               >
                 ค้นหา
@@ -274,9 +295,18 @@ const FormLog = () => {
           </div>
         </div>
 
-        <div className="flex justify-between mt-10 w-[200px] text-cyan-500 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-slate-200 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20">
-          <p className="text-base">ผลการค้นหา</p>
-          <p className="text-base">{data.length}</p>
+        <div className="mt-10 flex flex-wrap items-center gap-4">
+          <div className="flex w-[200px] justify-between rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-cyan-500 transition-colors hover:border-slate-600 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20">
+            <p className="text-base">ผลการค้นหา</p>
+            <p className="text-base">{data.length}</p>
+          </div>
+
+          <button
+            onClick={handleReset}
+            className="rounded-xl bg-red-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-red-500/20 transition-all hover:bg-red-500 hover:shadow-red-500/40 active:scale-95"
+          >
+            ล้างค่า (Reset)
+          </button>
         </div>
       </div>
       <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl shadow-black/60">
@@ -328,7 +358,7 @@ const FormLog = () => {
                     <td className="whitespace-nowrap border-b border-r border-slate-600 px-3 py-3">
                       {item.userId?.prefix} {item.userId?.firstname}{" "}
                       {item.userId?.lastname}
-                      {!item.userId?.firstname && !item.userId?._id && "-"}
+                      {!item.userId?.firstname && !item.userId?._id && "-"}{" "}
                       {/* User */}
                     </td>
                     <td className="whitespace-nowrap border-b border-r border-slate-600 px-3 py-3">
