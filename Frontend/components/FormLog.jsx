@@ -381,7 +381,7 @@ const FormLog = () => {
                     <td className="whitespace-nowrap border-b border-r border-slate-600 px-3 py-3 text-center">
                       {item.response?.statusCode} {/* StatusCode */}
                     </td>
-                    <td className="max-w-[200px] truncate border-b border-r border-slate-600 px-3 py-3">
+                    <td className="whitespace-nowrap truncate border-b border-r border-slate-600 px-3 py-3">
                       {item.response?.message} {/* Message */}
                     </td>
                     <td className="whitespace-nowrap border-b border-slate-600 px-3 py-3 ">
