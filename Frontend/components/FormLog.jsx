@@ -82,7 +82,9 @@ const FormLog = () => {
 
     // Time Stamp
     if (searchDate !== "") {
-      filtered = filtered.filter((item) => String(item.timestamp).includes(searchDate));
+      filtered = filtered.filter((item) =>
+        String(item.timestamp).includes(searchDate),
+      );
     }
 
     setData(filtered);
