@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3000"
+).replace(/\/$/, "");
+
 const FormLog = () => {
   const [data, setData] = useState([]);
   const [allLogs, setAllLogs] = useState([]); // เก็บ Log ทั้งหมดไว้เป็นต้นฉบับ
@@ -14,7 +18,7 @@ const FormLog = () => {
 
   const loadLog = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/api/log");
+      const res = await axios.get(`${API_BASE_URL}/api/log`);
       const logs = Array.isArray(res.data) ? res.data : [];
       setAllLogs(logs);
       setData(logs);
@@ -25,7 +29,7 @@ const FormLog = () => {
 
   const loadUser = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/api/user");
+      const res = await axios.get(`${API_BASE_URL}/api/user`);
       console.log("User fetched:", res.data.length); // เช็คว่า API ส่งมากี่ชื่อ
       setUserList(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
@@ -101,6 +105,7 @@ const FormLog = () => {
   };
 
   // *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*
+  // *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*
   useEffect(() => {
     const init = async () => {
       await loadUser();
@@ -108,6 +113,7 @@ const FormLog = () => {
     };
     init();
   }, []);
+  // *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*
   // *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*
 
   return (
@@ -358,7 +364,7 @@ const FormLog = () => {
                       {index + 1} {/* No. */}
                     </td>
                     <td className="whitespace-nowrap border-b border-r border-slate-600 px-3 py-3">
-                      {item.userId?.prefix} {item.userId?.firstname}{" "}
+                      {item.userId?.prefix} {item.us2erId?.firstname}{" "}
                       {item.userId?.lastname}
                       {!item.userId?.firstname && !item.userId?._id && "-"}{" "}
                       {/* User */}
